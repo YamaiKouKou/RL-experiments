@@ -34,8 +34,11 @@ on:
       traj_seeds:
         description: '動きとQ値を記録するシード（none で無し）'
         default: '0-2'
+      analysis_start:
+        description: '解析用: traj_seeds のシードについて、このステップからの全ての動きとQ更新を記録（0 で無し）'
+        default: '0'
       analysis_until:
-        description: '解析用: traj_seeds のシードについて、0〜このステップの全ての動きとQ更新を記録（0 で無し）'
+        description: '解析用: traj_seeds のシードについて、このステップまでの全ての動きとQ更新を記録（0 で無し）'
         default: '0'
 
 jobs:
@@ -87,7 +90,7 @@ jobs:
         run: |
           ls -la result/                 # npz が本当にあるか、サイズは
           free -h                        # 使えるメモリ
-          python where_split.py result/* --start 150000 --end ${{ inputs.analysis_until }} --out "result/where_${TAGM}_seeds${{ matrix.seeds }}"
+          python where_split.py result/* --start ${{ inputs.analysis_start }} --end ${{ inputs.analysis_until }} --out "result/where_${TAGM}_seeds${{ matrix.seeds }}"
           echo "where_split exit code: $?"
           ls -la result/                 # CSV ができたか
           python spread_check.py result/* --start 150000 --end ${{ inputs.analysis_until }} --out "result/spread_${{ matrix.method }}_seeds${{ matrix.seeds }}" || true
