@@ -85,7 +85,11 @@ jobs:
       - name: 解析して大きな記録を消す（analysis_until を使ったときだけ）
         if: always() && inputs.analysis_until != '0'
         run: |
-          python where_split.py result/* --start 150000 --end ${{ inputs.analysis_until }} --out "result/where_${{ matrix.method }}_seeds${{ matrix.seeds }}" || true
+          ls -la result/                 # npz が本当にあるか、サイズは
+          free -h                        # 使えるメモリ
+          python where_split.py result/* --start 150000 --end ${{ inputs.analysis_until }} --out "result/where_${TAGM}_seeds${{ matrix.seeds }}"
+          echo "where_split exit code: $?"
+          ls -la result/                 # CSV ができたか
           python spread_check.py result/* --start 150000 --end ${{ inputs.analysis_until }} --out "result/spread_${{ matrix.method }}_seeds${{ matrix.seeds }}" || true
           # 記録ファイルは大きく artifact の容量を超えるので、集計（CSV）を作ったら消す
           find result -name "*_updates.npz" -delete
